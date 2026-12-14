@@ -1,0 +1,12 @@
+[Unit]
+Description=APM-workflow lab: re-enable APM locally after it is disabled
+After=network-online.target datadog-agent.service
+
+[Service]
+EnvironmentFile=-/etc/apm-reenabler.env
+ExecStart=/usr/local/bin/apm-reenabler.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
