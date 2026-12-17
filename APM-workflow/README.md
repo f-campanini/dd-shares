@@ -51,11 +51,11 @@ The Agent runs in a VM, not a container, because Fleet Automation's remote Agent
 configuration (used to switch APM on/off remotely) only supports Agents installed
 on Linux/Windows VMs.
 
-| Datadog object | Name | ID |
-|---|---|---|
-| Monitor | [APM-workflow lab] Host sending trace metrics without pmt_unit tag | `354306440` |
-| Workflow | [APM-workflow lab] Disable APM on host via Fleet Automation | `b8e79623-4573-4db0-b9c3-99a9c4311f01` |
-| Dashboard | [APM-workflow lab] Untagged APM → Fleet remediation flow | `drm-bas-zx8` |
+| Datadog object | Name |
+|---|---|
+| Monitor | [APM-workflow lab] Host sending trace metrics without pmt_unit tag |
+| Workflow | [APM-workflow lab] Disable APM on host via Fleet Automation |
+| Dashboard | [APM-workflow lab] Untagged APM → Fleet remediation flow |
 
 ## Prerequisites
 
@@ -117,7 +117,7 @@ your own services.
 Using the Datadog MCP server, create a workflow named "[APM-workflow lab] Disable APM on
 host via Fleet Automation".
 - Trigger: manual, with a string input "hostname" (default apm-workflow-vm).
-  [Optional: also add a Monitor trigger so monitor 354306440 can start it.]
+  [Optional: also add a Monitor trigger so the monitor above can start it.]
 - One step "Disable_APM_via_Fleet": an HTTP request action
   POST https://api.datadoghq.com/api/v2/fleet/deployments/configure
   Content-Type: application/json, body:
@@ -139,7 +139,7 @@ attributes: Fleet validates the change and returns deployment id `dry-run`.
 ```text
 Using the Datadog MCP server, create a dashboard that follows the flow: untagged vs
 tagged trace.flask.request.hits by host, datadog.trace_agent.heartbeat by host (APM on/off),
-the status of monitor 354306440, datadog.workflows.executions.completed by status, and an
+the status of the untagged-trace-metrics monitor, datadog.workflows.executions.completed by status, and an
 audit trail stream of Fleet "datadog.yaml configuration updated" events.
 ```
 
@@ -218,7 +218,7 @@ limactl shell dd-agent sudo datadog-agent status | sed -n '/^APM Agent/,/Trace S
 1. One-time: `./lab.sh install-reenabler` (systemd service `apm-reenabler` in the VM; no keys,
    no calls to Datadog).
 2. `./lab.sh untag` - the VM Agent drops its `pmt_unit` host tag; untagged trace metrics arrive in ~2 min.
-3. Monitor **[APM-workflow lab] Host sending trace metrics without pmt_unit tag** (id 354306440)
+3. Monitor **[APM-workflow lab] Host sending trace metrics without pmt_unit tag**
    alerts per host: `sum(last_2m):sum:trace.flask.request.hits{env:apm-workflow AND NOT pmt_unit:*} by {host}.as_count() > 0`.
 4. Run the workflow with the alerting host. It must send:
 
